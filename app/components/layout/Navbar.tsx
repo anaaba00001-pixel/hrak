@@ -8,9 +8,11 @@ import {
   X,
   LogIn,
   Compass,
+  Languages,
 } from "lucide-react";
 import { ProfileMenu } from "~/components/user/ProfileMenu";
 import { AUTH_LINKS, GUEST_LINKS } from "~/constants/navigation";
+import { useLocale } from "~/context/LocaleContext";
 
 type Props = {
   activePath?: string;
@@ -20,6 +22,7 @@ type Props = {
 
 export default function Navbar({ activePath, user, onSignUpClick }: Props) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { locale, setLocale } = useLocale();
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
@@ -41,8 +44,8 @@ export default function Navbar({ activePath, user, onSignUpClick }: Props) {
       <header className="sticky top-0 z-50 bg-background border-b border-border">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
           <Link href="/" className="text-lg font-bold tracking-tight">
-            <span className="font-normal">Trail</span>
-            <span className="text-primary">Quest</span>
+            <span className="font-extrabold">حـ</span>
+            <span className="text-primary">راك</span>
           </Link>
 
           <nav className="hidden sm:flex items-center gap-6 text-sm text-muted-foreground">
@@ -62,6 +65,15 @@ export default function Navbar({ activePath, user, onSignUpClick }: Props) {
           </nav>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => setLocale(locale === "ar" ? "en" : "ar")}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-2 text-xs font-semibold text-foreground hover:bg-secondary transition-colors"
+              aria-label={locale === "ar" ? "Switch to English" : "التبديل إلى العربية"}
+              title={locale === "ar" ? "English" : "العربية"}
+            >
+              <Languages size={16} />
+              <span>{locale === "ar" ? "EN" : "عربي"}</span>
+            </button>
             {user ? (
               <ProfileMenu user={user} />
             ) : (
@@ -179,4 +191,3 @@ export default function Navbar({ activePath, user, onSignUpClick }: Props) {
     </>
   );
 }
-

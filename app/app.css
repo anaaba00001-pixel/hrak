@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+html[lang="ar"] body { font-family: "Tajawal", "Inter", sans-serif; }
+html[dir="rtl"] input, html[dir="rtl"] textarea, html[dir="rtl"] select { text-align: right; }
+
 @custom-variant dark (&:is(.dark *));
 
 :root {

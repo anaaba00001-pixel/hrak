@@ -4,15 +4,15 @@ import Providers from "~/components/Providers";
 
 export const metadata: Metadata = {
   title: {
-    default: "TrailQuest – Discover Your Next Adventure",
-    template: "%s | TrailQuest",
+    default: "حراك – اكتشف مغامرتك القادمة",
+    template: "%s | حراك",
   },
   description:
-    "Explore thousands of trails, track your progress, and connect with fellow hikers.",
+    "اكتشف المسارات والفعاليات، تابع تقدمك، وتواصل مع مجتمع محبي الرياضة والمشي.",
   metadataBase: new URL("https://trailquest.vercel.app"),
   openGraph: {
     type: "website",
-    siteName: "TrailQuest",
+    siteName: "حراك",
   },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
@@ -31,7 +31,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
@@ -41,7 +41,7 @@ export default function RootLayout({
         />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
         />
         {/* Apply theme before first paint to prevent flash */}
         <script
