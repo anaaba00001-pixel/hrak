@@ -1,8 +1,4 @@
--- Assign the seeded event to the earliest existing account when possible.
-update public.events
-set organizer_id = (select id from auth.users order by created_at asc limit 1)
-where organizer_id is null and title = 'مشي وادي حنيفة المجتمعي'
-  and exists (select 1 from auth.users);
+-- Organizer assignment is intentionally left empty until an admin invitation is accepted.
 
 -- Keep the seeded event inside its challenge window.
 update public.events e
@@ -20,17 +16,6 @@ using (exists (
   select 1 from public.events e
   where e.id = event_id and e.organizer_id = auth.uid()
 ));
-
--- A safe fallback for projects where no account existed while the migration ran.
-create or replace function public.claim_event_organizer(target_event_id uuid)
-returns boolean language plpgsql security definer set search_path = public as $$
-begin
-  update events set organizer_id = auth.uid()
-  where id = target_event_id and organizer_id is null and status = 'published';
-  return found;
-end; $$;
-revoke all on function public.claim_event_organizer(uuid) from public;
-grant execute on function public.claim_event_organizer(uuid) to authenticated;
 
 drop trigger if exists award_attendance_challenge on public.event_registrations;
 

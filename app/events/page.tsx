@@ -29,7 +29,7 @@ export default function EventsPage() {
     if (!isSupabaseConfigured) { setMessage("أضف إعدادات Supabase في .env.local."); return; }
     const { data, error } = await supabase.from("events")
       .select("id, trail_id, title, description, starts_at, capacity, registration_count, status, trails(name, city, latitude, longitude)")
-      .eq("status", "published").order("starts_at");
+      .eq("status", "published").gte("starts_at", new Date().toISOString()).order("starts_at");
     if (error) { setMessage(error.message); return; }
     setEvents((data ?? []) as unknown as EventRow[]);
     if (!currentUser) { setRegistered(new Set()); return; }
@@ -47,6 +47,10 @@ export default function EventsPage() {
 
   async function toggleRegistration(event: EventRow) {
     if (!user) { setAuthMode("login"); setAuthOpen(true); return; }
+    if (new Date(event.starts_at).getTime() <= Date.now()) {
+      setMessage("انتهى وقت الحجز لهذه الفعالية.");
+      return;
+    }
     setBusy(event.id); setMessage(null);
     const isRegistered = registered.has(event.id);
     const result = isRegistered
@@ -73,6 +77,7 @@ export default function EventsPage() {
               {events.map((event) => {
                 const booked = registered.has(event.id);
                 const remaining = Math.max(0, event.capacity - event.registration_count);
+                const bookingClosed = new Date(event.starts_at).getTime() <= Date.now();
                 return (
                   <article key={event.id} className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
                     <div className="grid lg:grid-cols-2">
@@ -85,9 +90,9 @@ export default function EventsPage() {
                           <p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-primary" />{event.trails?.city}</p>
                           <p className="flex items-center gap-2"><Users className="h-4 w-4 text-primary" />متبقي {remaining} من {event.capacity}</p>
                         </div>
-                        <button disabled={busy === event.id || (!booked && remaining === 0)} onClick={() => void toggleRegistration(event)}
+                        <button disabled={busy === event.id || bookingClosed || (!booked && remaining === 0)} onClick={() => void toggleRegistration(event)}
                           className={`mt-7 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold disabled:opacity-50 ${booked ? "border border-rose-300 text-rose-600" : "bg-primary text-primary-foreground"}`}>
-                          {booked && <CheckCircle2 className="h-4 w-4" />}{busy === event.id ? "جارٍ الحفظ..." : booked ? "إلغاء الحجز" : remaining === 0 ? "اكتمل العدد" : "احجز مقعدك"}
+                          {booked && <CheckCircle2 className="h-4 w-4" />}{busy === event.id ? "جارٍ الحفظ..." : bookingClosed ? "أُغلق الحجز" : booked ? "إلغاء الحجز" : remaining === 0 ? "اكتمل العدد" : "احجز مقعدك"}
                         </button>
                       </div>
                       <TrailMap latitude={event.trails?.latitude ?? null} longitude={event.trails?.longitude ?? null} name={event.trails?.name ?? event.title} />

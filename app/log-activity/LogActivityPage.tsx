@@ -37,6 +37,8 @@ function LogActivityInner({ user }: { user: User }) {
   const [clientSessionId] = useState(() => crypto.randomUUID());
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [sport, setSport] = useState<"walking" | "running" | "cycling">("walking");
+  const [distanceKm, setDistanceKm] = useState("");
 
   const { status, setStatus, elapsed, setMinimized, initActivity, clearActivity } = useActivity();
 
@@ -76,9 +78,9 @@ function LogActivityInner({ user }: { user: User }) {
     const { error } = await supabase.from("activities").upsert({
       user_id: user.id,
       trail_id: trailId,
-      sport: "walking",
+      sport,
       duration_seconds: Math.max(1, elapsed),
-      distance_km: 0,
+      distance_km: Math.max(0, Number(distanceKm) || 0),
       elevation_gain_m: 0,
       verification_method: "manual",
       client_session_id: clientSessionId,
@@ -182,6 +184,11 @@ function LogActivityInner({ user }: { user: User }) {
       </div>
 
       <div className="flex-shrink-0 bg-card border-t border-border px-4 pt-4 pb-6">
+        <div className="mx-auto mb-4 grid max-w-lg grid-cols-3 gap-2" aria-label="نوع النشاط">
+          {([['walking', 'مشي'], ['running', 'جري'], ['cycling', 'دراجات']] as const).map(([value, label]) => (
+            <button key={value} type="button" onClick={() => setSport(value)} className={`rounded-xl border px-3 py-2 text-sm font-bold transition ${sport === value ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-background'}`}>{label}</button>
+          ))}
+        </div>
         <div className="flex flex-col items-center mb-3">
           <span className="text-[10px] uppercase tracking-widest text-muted-foreground mb-0.5 flex items-center gap-1">
             <Clock className="w-3 h-3" /> Elapsed Time
@@ -239,6 +246,9 @@ function LogActivityInner({ user }: { user: User }) {
         )}
         {status === "finished" && (
           <div>
+            <label className="mb-3 block text-sm font-bold">المسافة المقطوعة (كم)
+              <input type="number" min="0" step="0.01" inputMode="decimal" value={distanceKm} onChange={(event) => setDistanceKm(event.target.value)} placeholder="0.00" className="mt-2 w-full rounded-xl border border-border bg-background px-3 py-2 font-normal outline-none focus:ring-2 focus:ring-ring" />
+            </label>
             {saveError && <p role="alert" className="mb-2 rounded-lg bg-rose-50 px-3 py-2 text-center text-xs text-rose-700">تعذر حفظ النشاط: {saveError}. يمكنك إعادة المحاولة.</p>}
             <button
               onClick={() => void handleSaveActivity()}

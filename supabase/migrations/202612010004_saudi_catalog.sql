@@ -28,7 +28,7 @@ update public.trails set category = 'city', featured = true
 where slug = 'wadi-hanifa-trail';
 
 insert into public.events (trail_id, organizer_id, title, description, starts_at, capacity, status)
-select t.id, (select id from auth.users order by created_at limit 1), seed.title, seed.description, now() + seed.offset_days * interval '1 day', seed.capacity, 'published'
+select t.id, null, seed.title, seed.description, now() + seed.offset_days * interval '1 day', seed.capacity, 'published'
 from (values
   ('edge-of-the-world', 'مشي غروب حافة العالم', 'مشي جماعي وقت الغروب مع توقفات للتصوير وضيافة خفيفة.', 10, 36),
   ('alsoudah-clouds', 'تخييم السودة تحت الغيم', 'ليلة تخييم ومشي صباحي في مرتفعات عسير.', 18, 24),

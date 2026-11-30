@@ -15,11 +15,11 @@ import { AuthModal, type AuthMode } from "~/components/auth/AuthModal";
 
 type EventPreview = { id: string; title: string; starts_at: string; capacity: number; registration_count: number; trails: { city: string } | null };
 const categories = [
-  { label: "الجبال", icon: Mountain, tone: "bg-emerald-950 text-white" },
-  { label: "الصحراء", icon: Trees, tone: "bg-[#b7653d] text-white" },
-  { label: "البحر", icon: Waves, tone: "bg-sky-800 text-white" },
-  { label: "التخييم", icon: Campfire, tone: "bg-amber-700 text-white" },
-  { label: "الدراجات", icon: Bike, tone: "bg-lime-800 text-white" },
+  { label: "الجبال", value: "mountain", icon: Mountain, tone: "bg-emerald-950 text-white" },
+  { label: "الصحراء", value: "desert", icon: Trees, tone: "bg-[#b7653d] text-white" },
+  { label: "البحر", value: "sea", icon: Waves, tone: "bg-sky-800 text-white" },
+  { label: "التخييم", value: "camping", icon: Campfire, tone: "bg-amber-700 text-white" },
+  { label: "الدراجات", value: "cycling", icon: Bike, tone: "bg-lime-800 text-white" },
 ];
 
 function TrailSkeleton() { return <div className="overflow-hidden rounded-2xl border border-border bg-card"><div className="h-44 animate-pulse bg-muted" /><div className="space-y-3 p-5"><div className="h-5 w-2/3 animate-pulse rounded bg-muted" /><div className="h-4 w-1/2 animate-pulse rounded bg-muted" /><div className="h-12 animate-pulse rounded-xl bg-muted" /></div></div>; }
@@ -80,7 +80,7 @@ export default function Home() {
 
     <section className="relative z-10 mx-auto -mt-10 max-w-7xl px-4">
       <div className="grid grid-cols-2 gap-3 rounded-3xl border border-border bg-card p-4 shadow-xl shadow-emerald-950/10 sm:grid-cols-5">
-        {categories.map(({ label, icon: Icon, tone }, index) => <Link key={label} href="/trails" className="group flex items-center gap-3 rounded-2xl p-3 transition hover:bg-muted" style={{ animationDelay: `${index * 70}ms` }}><span className={`flex h-11 w-11 items-center justify-center rounded-xl ${tone} transition group-hover:scale-110`}><Icon className="h-5 w-5" /></span><span className="font-bold">{label}</span></Link>)}
+        {categories.map(({ label, value, icon: Icon, tone }, index) => <Link key={label} href={`/trails?category=${value}`} className="group flex items-center gap-3 rounded-2xl p-3 transition hover:bg-muted" style={{ animationDelay: `${index * 70}ms` }}><span className={`flex h-11 w-11 items-center justify-center rounded-xl ${tone} transition group-hover:scale-110`}><Icon className="h-5 w-5" /></span><span className="font-bold">{label}</span></Link>)}
       </div>
     </section>
 

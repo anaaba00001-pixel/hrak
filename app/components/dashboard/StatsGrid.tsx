@@ -29,10 +29,10 @@ function AnimatedNumber({ target, suffix = "" }: { target: number; suffix?: stri
   );
 }
 
-export default function StatsGrid({ onStatClick }: { onStatClick: (stat: DashboardStat) => void }) {
+export default function StatsGrid({ onStatClick, stats = DASHBOARD_STATS }: { onStatClick: (stat: DashboardStat) => void; stats?: DashboardStat[] }) {
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      {DASHBOARD_STATS.map((s) => {
+      {stats.map((s) => {
         const Icon = s.icon;
         return (
           <button

@@ -10,18 +10,27 @@ import Footer from "~/components/layout/Footer";
 
 type ManagedEvent = { id: string; title: string; starts_at: string; organizer_id: string | null };
 type Registration = { id: string; event_id: string; user_id: string; status: "booked" | "cancelled" | "attended" | "no_show"; booked_at: string };
+type OrganizerInvite = { event_id: string; events: ManagedEvent | null };
 
 function AttendanceManager({ user }: { user: User }) {
   const [events, setEvents] = useState<ManagedEvent[]>([]);
+  const [invitedEventIds, setInvitedEventIds] = useState<Set<string>>(new Set());
   const [registrations, setRegistrations] = useState<Registration[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const eventResult = await supabase.from("events").select("id, title, starts_at, organizer_id").eq("status", "published").order("starts_at");
+    const [eventResult, inviteResult] = await Promise.all([
+      supabase.from("events").select("id, title, starts_at, organizer_id").eq("organizer_id", user.id).order("starts_at"),
+      supabase.from("event_organizer_invites").select("event_id, events(id, title, starts_at, organizer_id)").is("claimed_at", null).gt("expires_at", new Date().toISOString()),
+    ]);
     if (eventResult.error) { setMessage(eventResult.error.message); return; }
-    const visible = ((eventResult.data ?? []) as ManagedEvent[]).filter((event) => event.organizer_id === user.id || event.organizer_id === null);
+    if (inviteResult.error) { setMessage(inviteResult.error.message); return; }
+    const invites = (inviteResult.data ?? []) as unknown as OrganizerInvite[];
+    const invited = invites.map((item) => item.events).filter((event): event is ManagedEvent => Boolean(event));
+    const visible = [...((eventResult.data ?? []) as ManagedEvent[]), ...invited.filter((event) => !(eventResult.data ?? []).some((owned) => owned.id === event.id))];
     setEvents(visible);
+    setInvitedEventIds(new Set(invites.map((item) => item.event_id)));
     const ownedIds = visible.filter((event) => event.organizer_id === user.id).map((event) => event.id);
     if (!ownedIds.length) { setRegistrations([]); return; }
     const registrationResult = await supabase.from("event_registrations").select("id, event_id, user_id, status, booked_at").in("event_id", ownedIds).order("booked_at");
@@ -34,11 +43,17 @@ function AttendanceManager({ user }: { user: User }) {
   async function claim(eventId: string) {
     setBusy(eventId); setMessage(null);
     const { data, error } = await supabase.rpc("claim_event_organizer", { target_event_id: eventId });
-    setMessage(error ? error.message : data ? "أصبحت منظّم هذه الفعالية." : "سبق أن استلم حساب آخر تنظيم الفعالية.");
+    setMessage(error ? error.message : data ? "تم قبول الدعوة وأصبحت منظّم هذه الفعالية." : "الدعوة غير صالحة أو انتهت مدتها.");
     await load(); setBusy(null);
   }
 
   async function confirmAttendance(registrationId: string) {
+    const registration = registrations.find((item) => item.id === registrationId);
+    const event = events.find((item) => item.id === registration?.event_id);
+    if (!event || new Date(event.starts_at).getTime() > Date.now()) {
+      setMessage("لا يمكن تأكيد الحضور قبل بدء الفعالية.");
+      return;
+    }
     setBusy(registrationId); setMessage(null);
     const { error } = await supabase.from("event_registrations").update({ status: "attended" }).eq("id", registrationId);
     setMessage(error ? error.message : "تم تأكيد الحضور وإعادة حساب التحدي والنقاط.");
@@ -56,12 +71,12 @@ function AttendanceManager({ user }: { user: User }) {
           const eventRegistrations = registrations.filter((item) => item.event_id === event.id && item.status !== "cancelled");
           return <section key={event.id} className="mb-6 rounded-2xl border border-border bg-card p-6 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-4"><div><h2 className="text-xl font-bold">{event.title}</h2><p className="mt-1 text-sm text-muted-foreground">{new Date(event.starts_at).toLocaleString("ar-SA", { dateStyle: "long", timeStyle: "short" })}</p></div>
-              {!owned && <button disabled={busy === event.id} onClick={() => void claim(event.id)} className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">استلام تنظيم الفعالية</button>}
+              {!owned && invitedEventIds.has(event.id) && <button disabled={busy === event.id} onClick={() => void claim(event.id)} className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">قبول دعوة التنظيم</button>}
             </div>
             {owned && <div className="mt-6 space-y-3">
               {!eventRegistrations.length ? <p className="rounded-xl bg-muted p-4 text-sm text-muted-foreground">لا توجد حجوزات بعد.</p> : eventRegistrations.map((registration) => <div key={registration.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border p-4">
                 <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary"><UserCheck className="h-5 w-5" /></span><div><p className="text-sm font-bold">مشارك {registration.user_id.slice(0, 8)}</p><p className="text-xs text-muted-foreground">{registration.status === "attended" ? "تم تأكيد الحضور" : "حجز مؤكد"}</p></div></div>
-                {registration.status === "attended" ? <span className="inline-flex items-center gap-1 text-sm font-bold text-emerald-600"><CheckCircle2 className="h-4 w-4" />حضر</span> : <button disabled={busy === registration.id} onClick={() => void confirmAttendance(registration.id)} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50"><ClipboardCheck className="h-4 w-4" />تأكيد الحضور</button>}
+                {registration.status === "attended" ? <span className="inline-flex items-center gap-1 text-sm font-bold text-emerald-600"><CheckCircle2 className="h-4 w-4" />حضر</span> : <button disabled={busy === registration.id || new Date(event.starts_at).getTime() > Date.now()} onClick={() => void confirmAttendance(registration.id)} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50"><ClipboardCheck className="h-4 w-4" />{new Date(event.starts_at).getTime() > Date.now() ? "متاح بعد بدء الفعالية" : "تأكيد الحضور"}</button>}
               </div>)}
             </div>}
           </section>;

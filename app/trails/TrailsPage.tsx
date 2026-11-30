@@ -156,6 +156,7 @@ export default function TrailsPage() {
   const searchParams = useSearchParams();
   const [user, setUser] = useState<User | null>(null);
   const [query, setQuery] = useState(searchParams.get("q") ?? "");
+  const [category, setCategory] = useState(searchParams.get("category") ?? "");
   const [difficulty, setDifficulty] = useState<DifficultyFilter>(
     (DIFFICULTY_FILTERS.includes(searchParams.get("difficulty") as DifficultyFilter)
       ? searchParams.get("difficulty")
@@ -231,6 +232,7 @@ export default function TrailsPage() {
           return false;
         if (difficulty !== "All" && t.difficulty !== difficulty) return false;
         if (trailType !== "All" && t.type !== trailType) return false;
+        if (category && t.category !== category && !t.activities.some((activity) => activity.toLowerCase() === category)) return false;
         return true;
       })
       .sort((a, b) => {
@@ -238,15 +240,16 @@ export default function TrailsPage() {
         if (sort === "distance") return parseDistance(a.distance) - parseDistance(b.distance);
         return a.name.localeCompare(b.name);
       });
-  }, [trails, query, difficulty, trailType, sort]);
+  }, [trails, query, difficulty, trailType, category, sort]);
 
   const hasActiveFilters =
-    query !== "" || difficulty !== "All" || trailType !== "All";
+    query !== "" || difficulty !== "All" || trailType !== "All" || category !== "";
 
   function clearAll() {
     setQuery("");
     setDifficulty("All");
     setTrailType("All");
+    setCategory("");
     setSort("rating");
   }
 
@@ -348,6 +351,7 @@ export default function TrailsPage() {
             )}
           </div>
         </div>
+        {category && <div className="mx-auto mt-2 flex max-w-5xl items-center gap-2 text-sm"><span className="rounded-full bg-primary/10 px-3 py-1 font-bold text-primary">التصنيف: {{ mountain: "جبال", desert: "صحراء", sea: "بحر", camping: "تخييم", cycling: "دراجات" }[category] ?? category}</span><button onClick={() => setCategory("")} className="text-muted-foreground hover:text-foreground">إزالة</button></div>}
       </div>
 
       <main className="flex-1 px-4 py-7">
