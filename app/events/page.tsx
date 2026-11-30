@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import { CalendarDays, CheckCircle2, MapPin, Route, Users } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "~/lib/supabase";
@@ -63,7 +64,7 @@ export default function EventsPage() {
         onAuthSuccess={(next) => { setUser(next); setAuthOpen(false); void load(next); }} />
       <main className="flex-1">
         <section className="border-b border-border bg-primary px-4 py-14 text-primary-foreground">
-          <div className="mx-auto max-w-5xl"><p className="mb-2 text-sm font-bold opacity-80">فعاليات حَرَاك</p><h1 className="text-4xl font-extrabold">تحرّك مع مجتمعك</h1><p className="mt-3 max-w-xl opacity-90">فعالية محلية مرتبطة بمسار موثّق، وحجز محفوظ بحسابك.</p></div>
+          <div className="mx-auto max-w-5xl"><p className="mb-2 text-sm font-bold opacity-80">فعاليات حَرَاك</p><h1 className="text-4xl font-extrabold">تحرّك مع مجتمعك</h1><p className="mt-3 max-w-xl opacity-90">فعالية محلية مرتبطة بمسار موثّق، وحجز محفوظ بحسابك.</p>{user && <Link href="/events/manage" className="mt-5 inline-block rounded-xl border border-white/30 px-4 py-2 text-sm font-bold">لوحة المنظّم وتأكيد الحضور</Link>}</div>
         </section>
         <div className="mx-auto max-w-5xl px-4 py-10">
           {message && <div role="status" className="mb-5 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm">{message}</div>}

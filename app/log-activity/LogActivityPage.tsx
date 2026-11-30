@@ -34,6 +34,9 @@ function LogActivityInner({ user }: { user: User }) {
   const [trailName, setTrailName] = useState("نشاط على المسار");
   const [location, setLocation] = useState("");
   const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null);
+  const [clientSessionId] = useState(() => crypto.randomUUID());
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const { status, setStatus, elapsed, setMinimized, initActivity, clearActivity } = useActivity();
 
@@ -64,6 +67,29 @@ function LogActivityInner({ user }: { user: User }) {
     } else {
       router.back();
     }
+  }
+
+  async function handleSaveActivity() {
+    if (!trailId || saving) return;
+    setSaving(true);
+    setSaveError(null);
+    const { error } = await supabase.from("activities").upsert({
+      user_id: user.id,
+      trail_id: trailId,
+      sport: "walking",
+      duration_seconds: Math.max(1, elapsed),
+      distance_km: 0,
+      elevation_gain_m: 0,
+      verification_method: "manual",
+      client_session_id: clientSessionId,
+    }, { onConflict: "user_id,client_session_id", ignoreDuplicates: true });
+    if (error) {
+      setSaveError(error.message);
+      setSaving(false);
+      return;
+    }
+    clearActivity();
+    router.push("/dashboard");
   }
 
   const secondaryStats = [
@@ -212,12 +238,16 @@ function LogActivityInner({ user }: { user: User }) {
           </div>
         )}
         {status === "finished" && (
-          <button
-            onClick={() => { clearActivity(); router.push("/dashboard"); }}
-            className="w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground font-semibold text-sm py-3 rounded-xl hover:opacity-90 transition-opacity cursor-pointer"
-          >
-            Save Activity
-          </button>
+          <div>
+            {saveError && <p role="alert" className="mb-2 rounded-lg bg-rose-50 px-3 py-2 text-center text-xs text-rose-700">تعذر حفظ النشاط: {saveError}. يمكنك إعادة المحاولة.</p>}
+            <button
+              onClick={() => void handleSaveActivity()}
+              disabled={saving || !trailId}
+              className="w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground font-semibold text-sm py-3 rounded-xl hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
+            >
+              {saving ? "جارٍ حفظ النشاط..." : "حفظ النشاط"}
+            </button>
+          </div>
         )}
       </div>
     </div>
