@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
-import { CheckCircle2, ClipboardCheck, UserCheck } from "lucide-react";
+import { CheckCircle2, ClipboardCheck, PlusCircle, UserCheck } from "lucide-react";
 import { supabase } from "~/lib/supabase";
 import { ProtectedRoute } from "~/components/auth/ProtectedRoute";
 import Navbar from "~/components/layout/Navbar";
@@ -18,11 +19,16 @@ function AttendanceManager({ user }: { user: User }) {
   const [registrations, setRegistrations] = useState<Registration[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [approved, setApproved] = useState(false);
+  const [trails, setTrails] = useState<{ id: string; name: string }[]>([]);
+  const [form, setForm] = useState({ title: "", trail_id: "", starts_at: "", capacity: "30", sport: "walking" });
 
   const load = useCallback(async () => {
-    const [eventResult, inviteResult] = await Promise.all([
+    const [eventResult, inviteResult, permissionResult, trailsResult] = await Promise.all([
       supabase.from("events").select("id, title, starts_at, organizer_id").eq("organizer_id", user.id).order("starts_at"),
       supabase.from("event_organizer_invites").select("event_id, events(id, title, starts_at, organizer_id)").is("claimed_at", null).gt("expires_at", new Date().toISOString()),
+      supabase.from("organizer_profiles").select("user_id").eq("user_id", user.id).maybeSingle(),
+      supabase.from("trails").select("id,name").eq("status", "published").order("name"),
     ]);
     if (eventResult.error) { setMessage(eventResult.error.message); return; }
     if (inviteResult.error) { setMessage(inviteResult.error.message); return; }
@@ -31,6 +37,8 @@ function AttendanceManager({ user }: { user: User }) {
     const visible = [...((eventResult.data ?? []) as ManagedEvent[]), ...invited.filter((event) => !(eventResult.data ?? []).some((owned) => owned.id === event.id))];
     setEvents(visible);
     setInvitedEventIds(new Set(invites.map((item) => item.event_id)));
+    setApproved(Boolean(permissionResult.data));
+    setTrails((trailsResult.data ?? []) as { id: string; name: string }[]);
     const ownedIds = visible.filter((event) => event.organizer_id === user.id).map((event) => event.id);
     if (!ownedIds.length) { setRegistrations([]); return; }
     const registrationResult = await supabase.from("event_registrations").select("id, event_id, user_id, status, booked_at").in("event_id", ownedIds).order("booked_at");
@@ -60,12 +68,22 @@ function AttendanceManager({ user }: { user: User }) {
     await load(); setBusy(null);
   }
 
+  async function createEvent(submitEvent: FormEvent) {
+    submitEvent.preventDefault(); if (!approved) return;
+    setBusy("create"); setMessage(null);
+    const { error } = await supabase.from("events").insert({ organizer_id: user.id, trail_id: form.trail_id, title: form.title, description: "فعالية مجتمعية ينظمها فريق حَرَاك.", starts_at: new Date(form.starts_at).toISOString(), capacity: Number(form.capacity), sport: form.sport, status: "published" });
+    setMessage(error ? error.message : "تم إنشاء الفعالية بنجاح.");
+    if (!error) { setForm({ title: "", trail_id: "", starts_at: "", capacity: "30", sport: "walking" }); await load(); }
+    setBusy(null);
+  }
+
   return <div className="min-h-screen flex flex-col bg-background text-foreground">
     <Navbar activePath="/events" user={user} />
     <main className="flex-1">
       <section className="border-b border-border bg-primary px-4 py-12 text-primary-foreground"><div className="mx-auto max-w-5xl"><p className="text-sm font-bold opacity-80">لوحة المنظّم</p><h1 className="mt-2 text-4xl font-extrabold">تأكيد حضور المشاركين</h1><p className="mt-3 opacity-90">تعرض هذه الصفحة حجوزات فعالياتك فقط.</p></div></section>
       <div className="mx-auto max-w-5xl px-4 py-10">
         {message && <div className="mb-5 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm">{message}</div>}
+        {approved && <form onSubmit={(event) => void createEvent(event)} className="mb-8 rounded-2xl border border-border bg-card p-6"><h2 className="flex items-center gap-2 text-xl font-extrabold"><PlusCircle className="h-5 w-5 text-primary" />إنشاء فعالية</h2><div className="mt-5 grid gap-3 sm:grid-cols-2"><input required value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder="اسم الفعالية" className="rounded-xl border bg-background px-3 py-2" /><select required value={form.trail_id} onChange={(event) => setForm({ ...form, trail_id: event.target.value })} className="rounded-xl border bg-background px-3 py-2"><option value="">اختر المسار</option>{trails.map((trail) => <option key={trail.id} value={trail.id}>{trail.name}</option>)}</select><input required type="datetime-local" value={form.starts_at} onChange={(event) => setForm({ ...form, starts_at: event.target.value })} className="rounded-xl border bg-background px-3 py-2" /><input required min="1" type="number" value={form.capacity} onChange={(event) => setForm({ ...form, capacity: event.target.value })} className="rounded-xl border bg-background px-3 py-2" /><select value={form.sport} onChange={(event) => setForm({ ...form, sport: event.target.value })} className="rounded-xl border bg-background px-3 py-2"><option value="walking">مشي</option><option value="running">جري</option><option value="cycling">دراجات</option><option value="hiking">مشي جبلي</option></select></div><button disabled={busy === "create"} className="mt-4 rounded-xl bg-primary px-5 py-2 font-bold text-primary-foreground disabled:opacity-50">إنشاء الفعالية</button></form>}
         {!events.length ? <div className="rounded-2xl border border-border p-8 text-center text-muted-foreground">لا توجد فعاليات متاحة للإدارة.</div> : events.map((event) => {
           const owned = event.organizer_id === user.id;
           const eventRegistrations = registrations.filter((item) => item.event_id === event.id && item.status !== "cancelled");
