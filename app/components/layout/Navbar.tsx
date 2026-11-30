@@ -37,7 +37,7 @@ export default function Navbar({ activePath, user, onSignUpClick }: Props) {
     return () => document.removeEventListener("keydown", handleKey);
   }, [mobileOpen]);
 
-  const visibleLinks = user ? AUTH_LINKS : GUEST_LINKS;
+  const visibleLinks = GUEST_LINKS;
 
   return (
     <>
@@ -152,6 +152,7 @@ export default function Navbar({ activePath, user, onSignUpClick }: Props) {
               </Link>
             );
           })}
+          {user && <><p className="mt-5 px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/60">قائمة العضو</p>{AUTH_LINKS.map(({ label, href, icon: Icon }) => <Link key={href} href={href} onClick={() => setMobileOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium ${activePath === href ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary/70"><Icon size={16} /></span>{label}</Link>)}</>}
         </nav>
 
         <div className="px-3 py-5 border-t border-border/60 flex flex-col gap-3">

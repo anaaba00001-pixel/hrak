@@ -31,7 +31,7 @@ function LogActivityInner({ user }: { user: User }) {
   const params = useSearchParams();
   const router = useRouter();
   const trailId = params.get("trail_id");
-  const [trailName, setTrailName] = useState("نشاط على المسار");
+  const [trailName, setTrailName] = useState("نشاط حر");
   const [location, setLocation] = useState("");
   const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null);
   const [clientSessionId] = useState(() => crypto.randomUUID());
@@ -72,12 +72,12 @@ function LogActivityInner({ user }: { user: User }) {
   }
 
   async function handleSaveActivity() {
-    if (!trailId || saving) return;
+    if (saving) return;
     setSaving(true);
     setSaveError(null);
     const { error } = await supabase.from("activities").upsert({
       user_id: user.id,
-      trail_id: trailId,
+      trail_id: trailId || null,
       sport,
       duration_seconds: Math.max(1, elapsed),
       distance_km: Math.max(0, Number(distanceKm) || 0),
@@ -252,7 +252,7 @@ function LogActivityInner({ user }: { user: User }) {
             {saveError && <p role="alert" className="mb-2 rounded-lg bg-rose-50 px-3 py-2 text-center text-xs text-rose-700">تعذر حفظ النشاط: {saveError}. يمكنك إعادة المحاولة.</p>}
             <button
               onClick={() => void handleSaveActivity()}
-              disabled={saving || !trailId}
+              disabled={saving}
               className="w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground font-semibold text-sm py-3 rounded-xl hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
             >
               {saving ? "جارٍ حفظ النشاط..." : "حفظ النشاط"}

@@ -6,6 +6,7 @@ import {
   Info,
   Trophy,
   Flag,
+  Activity,
   type LucideIcon,
 } from "lucide-react";
 
@@ -16,17 +17,15 @@ export interface NavLink {
 }
 
 export const GUEST_LINKS: NavLink[] = [
-  { label: "Home", href: "/", icon: Home },
-  { label: "Trails", href: "/trails", icon: Mountain },
-  { label: "Events", href: "/events", icon: Flag },
-  { label: "Community", href: "/community", icon: Users },
-  { label: "About", href: "/about", icon: Info },
+  { label: "الرئيسية", href: "/", icon: Home },
+  { label: "المسارات", href: "/trails", icon: Mountain },
+  { label: "الفعاليات", href: "/events", icon: Flag },
+  { label: "المجتمع", href: "/community", icon: Users },
+  { label: "من نحن", href: "/about", icon: Info },
 ];
 
 export const AUTH_LINKS: NavLink[] = [
-  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Trails", href: "/trails", icon: Mountain },
-  { label: "Events", href: "/events", icon: Flag },
-  { label: "Community", href: "/community", icon: Users },
-  { label: "Challenges", href: "/challenges", icon: Trophy },
+  { label: "لوحة حسابي", href: "/dashboard", icon: LayoutDashboard },
+  { label: "تسجيل النشاط", href: "/log-activity", icon: Activity },
+  { label: "التحديات", href: "/challenges", icon: Trophy },
 ];

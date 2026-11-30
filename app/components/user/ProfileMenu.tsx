@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import {
   Camera,
-  User as UserIcon,
-  Settings,
-  CreditCard,
+  Activity,
+  LayoutDashboard,
+  Trophy,
   LogOut,
   Loader2,
   Sun,
@@ -181,23 +182,9 @@ export function ProfileMenu({ user }: ProfileMenuProps) {
               aria-label="Upload profile photo"
             />
 
-            <button
-              type="button"
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-popover-foreground hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer"
-              role="menuitem"
-            >
-              <UserIcon className="w-4 h-4 shrink-0" />
-              <span>Profile</span>
-            </button>
-
-            <button
-              type="button"
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-popover-foreground hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer"
-              role="menuitem"
-            >
-              <Settings className="w-4 h-4 shrink-0" />
-              <span>Settings</span>
-            </button>
+            <Link href="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-popover-foreground hover:bg-accent" role="menuitem"><LayoutDashboard className="h-4 w-4" /><span>لوحة حسابي</span></Link>
+            <Link href="/log-activity" onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-popover-foreground hover:bg-accent" role="menuitem"><Activity className="h-4 w-4" /><span>تسجيل النشاط</span></Link>
+            <Link href="/challenges" onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-popover-foreground hover:bg-accent" role="menuitem"><Trophy className="h-4 w-4" /><span>التحديات</span></Link>
 
             <button
               type="button"
@@ -216,14 +203,6 @@ export function ProfileMenu({ user }: ProfileMenuProps) {
               </span>
             </button>
 
-            <button
-              type="button"
-              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-popover-foreground hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer"
-              role="menuitem"
-            >
-              <CreditCard className="w-4 h-4 shrink-0" />
-              <span>Billing</span>
-            </button>
           </div>
 
           <div className="border-t border-border py-1">
