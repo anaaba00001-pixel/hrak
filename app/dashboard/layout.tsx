@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Dashboard",
   description:
-    "Your personal TrailQuest dashboard — track progress, revisit trails, and plan your next adventure.",
+    "لوحة حسابك في حَرَاك لمتابعة الأنشطة والنقاط والتخطيط للمغامرة القادمة.",
   robots: { index: false, follow: false },
 };
 

@@ -90,7 +90,7 @@ export default function About() {
               <span className="text-primary">by a hiker.</span>
             </h1>
             <p className="text-muted-foreground max-w-2xl mx-auto text-base sm:text-lg leading-relaxed">
-              TrailQuest started as a personal frustration - trail apps were cluttered, slow, and social features were an afterthought. This is the app I wanted to use.
+              بدأت حَرَاك من رغبة في تجربة أبسط لاكتشاف المسارات وبناء مجتمع للمغامرة.
             </p>
           </div>
         </section>
@@ -113,7 +113,7 @@ export default function About() {
         <section className="border-t border-border bg-secondary/20">
           <div className="max-w-5xl mx-auto px-4 py-14 sm:py-20">
             <div className="text-center mb-12">
-              <h2 className="text-2xl sm:text-3xl font-bold mb-3">What TrailQuest Does</h2>
+              <h2 className="text-2xl sm:text-3xl font-bold mb-3">ما الذي تقدمه حَرَاك؟</h2>
               <p className="text-muted-foreground max-w-xl mx-auto text-sm leading-relaxed">
                 Every feature was designed around one question: what would make a real hiker's day better?
               </p>
@@ -235,7 +235,7 @@ export default function About() {
                   <div className="md:col-span-3 flex flex-col gap-5 md:pt-4">
                     <p className="text-sm text-muted-foreground leading-relaxed">
                       Passionate about building purposeful software and getting outside.
-                      TrailQuest is my attempt to merge both worlds - a fast, beautiful,
+                      حَرَاك هي محاولتي للجمع بين العالمين — تجربة سريعة وجميلة،
                       community-driven app for people who love the outdoors as much as
                       they love good UX.
                     </p>
@@ -349,7 +349,7 @@ export default function About() {
           <div className="text-center mb-12">
             <h2 className="text-2xl sm:text-3xl font-bold mb-3">The Journey</h2>
             <p className="text-muted-foreground text-sm max-w-md mx-auto">
-              From first commit to community launch - here's how TrailQuest evolved.
+              من أول سطر برمجي إلى إطلاق المجتمع — هذه رحلة تطور حَرَاك.
             </p>
           </div>
 
@@ -406,7 +406,7 @@ export default function About() {
             <Heart className="mx-auto mb-4 text-primary" size={28} />
             <h2 className="text-2xl sm:text-3xl font-bold mb-3">Join the Trail Community</h2>
             <p className="text-muted-foreground text-sm max-w-md mx-auto mb-8 leading-relaxed">
-              TrailQuest is growing. Whether you're a weekend walker or an ultramarathon runner, there's a place for you here.
+              حَرَاك تنمو مع مجتمعها؛ سواء كنت تمشي في نهاية الأسبوع أو تبحث عن تحدٍ جديد، فمكانك هنا.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <button

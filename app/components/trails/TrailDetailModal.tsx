@@ -22,7 +22,6 @@ import {
   TRAIL_DETAIL_TABS,
   TRAIL_DIFFICULTY_CONFIG,
 } from "~/constants/trail-detail";
-import { TRAIL_CARD_IMAGES } from "~/constants/trails-page";
 import TrailMap from "~/components/trails/TrailMap";
 
 function ElevationProfile({ points }: { points: number[] }) {
@@ -76,7 +75,7 @@ export default function TrailDetailModal({ trail, onClose, user, onAuthRequired 
   const [shareOpen, setShareOpen] = useState(false);
   const details = TRAIL_DETAILS[trail.name];
   const cfg = TRAIL_DIFFICULTY_CONFIG[trail.difficulty];
-  const imgSrc = TRAIL_CARD_IMAGES[trail.name];
+  const imgSrc = trail.imageUrl;
   const router = useRouter();
   const shareRef = useRef<HTMLDivElement>(null);
 

@@ -42,10 +42,10 @@ export default function Navbar({ activePath, user, onSignUpClick }: Props) {
   return (
     <>
       <header className="sticky top-0 z-50 bg-background border-b border-border">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-          <Link href="/" className="text-lg font-bold tracking-tight">
-            <span className="font-extrabold">حـ</span>
-            <span className="text-primary">راك</span>
+        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2 text-lg font-bold tracking-tight" aria-label="حَرَاك - الرئيسية">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm"><Compass size={20} /></span>
+            <span className="text-xl font-extrabold">حَرَاك</span>
           </Link>
 
           <nav className="hidden sm:flex items-center gap-6 text-sm text-muted-foreground">

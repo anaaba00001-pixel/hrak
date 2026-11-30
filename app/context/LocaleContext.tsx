@@ -42,7 +42,7 @@ const ar: Record<string, string> = {
   "Challenge Yourself": "تحدَّ نفسك", "Active Challenges": "التحديات النشطة", "Join Challenge": "انضم للتحدي",
   "Leave Challenge": "مغادرة التحدي", "Progress": "التقدم", "Reward": "المكافأة", "Log Activity": "تسجيل نشاط",
   "Activity Type": "نوع النشاط", "Walking": "مشي", "Running": "جري", "Cycling": "دراجات", "Save Activity": "حفظ النشاط",
-  "Pause": "إيقاف مؤقت", "Resume": "متابعة", "Reset": "إعادة ضبط", "About TrailQuest": "عن حراك",
+  "Pause": "إيقاف مؤقت", "Resume": "متابعة", "Reset": "إعادة ضبط", "About HRAK": "عن حَرَاك",
   "Our Mission": "رسالتنا", "Our Story": "قصتنا", "Contact Us": "تواصل معنا", "Privacy": "الخصوصية",
   "Terms": "الشروط", "Quick Links": "روابط سريعة", "Follow Us": "تابعنا", "All rights reserved.": "جميع الحقوق محفوظة.",
   "Light mode": "الوضع الفاتح", "Dark mode": "الوضع الداكن", "Settings": "الإعدادات", "Error": "خطأ",

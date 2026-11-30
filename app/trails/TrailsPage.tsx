@@ -19,7 +19,6 @@ import {
   DIFFICULTY_FILTERS,
   TYPE_FILTERS,
   SORT_OPTIONS,
-  TRAIL_CARD_IMAGES,
   type DifficultyFilter,
   type SortKey,
   type TypeFilter,
@@ -64,12 +63,12 @@ function TrailCard({
   onSelect: (t: Trail) => void;
 }) {
   const cfg = TRAIL_DIFFICULTY_CONFIG[trail.difficulty];
-  const imgSrc = TRAIL_CARD_IMAGES[trail.name];
+  const imgSrc = trail.imageUrl;
 
   return (
     <button
       onClick={() => onSelect(trail)}
-      className="w-full text-left border border-border border-l-4 border-r-4 border-l-primary border-r-primary rounded-xl overflow-hidden flex flex-col bg-card shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-200 cursor-pointer group focus-visible:outline-2 focus-visible:outline-ring"
+      className="card-lift w-full text-start border border-border rounded-2xl overflow-hidden flex flex-col bg-card shadow-sm cursor-pointer group focus-visible:outline-2 focus-visible:outline-ring"
     >
       <div className="relative w-full h-40 overflow-hidden bg-muted shrink-0">
         {imgSrc ? (

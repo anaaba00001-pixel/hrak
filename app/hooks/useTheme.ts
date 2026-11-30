@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 type Theme = "light" | "dark";
 
-const STORAGE_KEY = "trailquest-theme";
+const STORAGE_KEY = "hrak-theme";
 
 function getSystemTheme(): Theme {
   if (typeof window === "undefined") return "light";

@@ -6,6 +6,9 @@ export type Trail = {
   activities: string[];
   latitude: number | null;
   longitude: number | null;
+  category: string;
+  imageUrl: string | null;
+  featured: boolean;
   name: string;
   location: string;
   difficulty: Difficulty;

@@ -188,9 +188,9 @@ export const ABOUT_TIMELINE: AboutTimelineStep[] = [
 
 export const ABOUT_FAQS: AboutFaq[] = [
   {
-    question: "Is TrailQuest free to use?",
+    question: "هل استخدام حَرَاك مجاني؟",
     answer:
-      "Yes - TrailQuest is completely free for all core features: browsing trails, joining groups, and RSVPing to hike events. Premium tiers with offline maps and guided routes are planned for v1.0.",
+      "نعم، جميع المزايا الأساسية في حَرَاك مجانية، ومنها استكشاف المسارات والانضمام إلى الفرق وحجز الفعاليات.",
   },
   {
     question: "Can I contribute trail data?",
@@ -205,6 +205,6 @@ export const ABOUT_FAQS: AboutFaq[] = [
   {
     question: "What platforms are supported?",
     answer:
-      "TrailQuest is a responsive web app optimised for desktop and mobile browsers. A native iOS and Android app built with React Native is planned for the v1.0 launch.",
+      "حَرَاك تطبيق ويب متجاوب يعمل على متصفحات الجوال والحاسب.",
   },
 ];
