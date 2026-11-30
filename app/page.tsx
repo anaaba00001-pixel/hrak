@@ -1,204 +1,89 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
-import { useRouter } from "next/navigation";
-import { MapPin, Star, Clock, TrendingUp, Route as RouteIcon, Mountain } from "lucide-react";
-import { supabase } from "~/lib/supabase";
-import { AuthModal, type AuthMode } from "~/components/auth/AuthModal";
+import { MapPin, Route, CalendarDays } from "lucide-react";
+import { isSupabaseConfigured, supabase } from "~/lib/supabase";
+import { TRAIL_SELECT, toTrail, type TrailRow } from "~/lib/trails";
+import type { Trail } from "~/constants/trail-detail";
 import Navbar from "~/components/layout/Navbar";
 import Footer from "~/components/layout/Footer";
-import { HOME_TRAILS } from "~/constants/home";
+import TrailMap from "~/components/trails/TrailMap";
 import TrailDetailModal from "~/components/trails/TrailDetailModal";
-import { allTrails, type Trail } from "~/constants/trails";
-import { TRAIL_CARD_IMAGES } from "~/constants/trails-page";
-import { TRAIL_DIFFICULTY_CONFIG } from "~/constants/trail-detail";
+import { AuthModal, type AuthMode } from "~/components/auth/AuthModal";
 
 export default function Home() {
   const [user, setUser] = useState<User | null>(null);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [authMode, setAuthMode] = useState<AuthMode>("signup");
+  const [trail, setTrail] = useState<Trail | null>(null);
   const [selectedTrail, setSelectedTrail] = useState<Trail | null>(null);
-  const [searchQuery, setSearchQuery] = useState("");
-  const router = useRouter();
-
-  function handleSearch() {
-    const q = searchQuery.trim();
-    if (q) router.push(`/trails?q=${encodeURIComponent(q)}`);
-    else router.push("/trails");
-  }
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<AuthMode>("signup");
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      const sessionUser = data.session?.user ?? null;
-      setUser(sessionUser);
-      if (sessionUser) router.replace("/dashboard");
-    });
+    if (!isSupabaseConfigured) { setError("أضف بيانات Supabase في ملف .env.local لعرض المسار."); return; }
+    supabase.auth.getSession().then(({ data }) => setUser(data.session?.user ?? null));
+    const { data: auth } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null));
+    supabase.from("trails").select(TRAIL_SELECT).eq("status", "published").order("created_at").limit(1).single()
+      .then(({ data, error: queryError }) => {
+        if (queryError) setError(queryError.message);
+        else setTrail(toTrail(data as TrailRow));
+      });
+    return () => auth.subscription.unsubscribe();
+  }, []);
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-    });
-
-    return () => subscription.unsubscribe();
-  }, [router]);
-
-  function openSignUp() {
-    setAuthMode("signup");
-    setModalOpen(true);
-  }
-
-  function openTrail(name: string) {
-    const trail = allTrails.find((t) => t.name === name);
-    if (trail) setSelectedTrail(trail);
-  }
-
-  const featuredTrails = HOME_TRAILS
-    .map((ht) => allTrails.find((t) => t.name === ht.name))
-    .filter((t): t is Trail => !!t);
+  function openAuth(mode: AuthMode = "signup") { setAuthMode(mode); setAuthOpen(true); }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground font-sans">
-      <AuthModal
-        isOpen={modalOpen}
-        mode={authMode}
-        onClose={() => setModalOpen(false)}
-        onSwitchMode={setAuthMode}
-        onAuthSuccess={(loggedInUser) => {
-          setUser(loggedInUser);
-          router.replace("/dashboard");
-        }}
-      />
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
+      <Navbar user={user} onSignUpClick={() => openAuth()} />
+      <AuthModal isOpen={authOpen} mode={authMode} onClose={() => setAuthOpen(false)} onSwitchMode={setAuthMode}
+        onAuthSuccess={(nextUser) => { setUser(nextUser); setAuthOpen(false); }} />
+      {selectedTrail && <TrailDetailModal trail={selectedTrail} user={user} onClose={() => setSelectedTrail(null)} onAuthRequired={() => openAuth("login")} />}
 
-      {selectedTrail && (
-        <TrailDetailModal
-          trail={selectedTrail}
-          onClose={() => setSelectedTrail(null)}
-          user={user}
-          onAuthRequired={() => { setSelectedTrail(null); openSignUp(); }}
-        />
-      )}
-
-      <Navbar user={user} onSignUpClick={openSignUp} />
-
-      <section className="bg-primary text-primary-foreground px-4 py-16 text-center">
-        <div className="max-w-xl mx-auto">
-          <h1 className="text-3xl sm:text-4xl font-bold mb-3">
-            Discover Your Next Adventure
-          </h1>
-          <p className="text-sm sm:text-base opacity-90 mb-8">
-            Explore thousands of trails, track your progress, and connect with
-            fellow hikers.
-          </p>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-              placeholder="Search trails or locations..."
-              className="flex-1 min-w-0 px-4 py-2.5 rounded-lg text-sm text-foreground bg-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-            />
-            <button
-              onClick={handleSearch}
-              className="bg-background text-primary font-semibold text-sm px-5 py-2.5 rounded-lg hover:opacity-90 transition-opacity whitespace-nowrap cursor-pointer">
-              Search
-            </button>
+      <section className="bg-primary px-4 py-16 text-primary-foreground">
+        <div className="mx-auto max-w-5xl">
+          <p className="mb-3 text-sm font-semibold opacity-85">حَرَاك — مجتمع الرياضة والمغامرة</p>
+          <h1 className="max-w-2xl text-4xl font-extrabold leading-tight sm:text-5xl">اكتشف مسارك، احجز فعاليتك، واصنع أثرًا.</h1>
+          <p className="mt-4 max-w-xl text-base leading-7 opacity-90">مسارات محلية موثّقة وفعاليات مجتمعية ونقاط تكافئ استمراريتك.</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/trails" className="rounded-xl bg-background px-5 py-3 text-sm font-bold text-primary">استكشف المسارات</Link>
+            <Link href="/events" className="rounded-xl border border-white/30 px-5 py-3 text-sm font-bold text-white">احجز فعالية</Link>
           </div>
         </div>
       </section>
 
-      <main className="flex-1 px-4 py-10">
-        <div className="max-w-5xl mx-auto">
-          <h2 className="text-xl font-bold mb-6">Featured Trails</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {featuredTrails.map((trail) => {
-              const cfg = TRAIL_DIFFICULTY_CONFIG[trail.difficulty];
-              const imgSrc = TRAIL_CARD_IMAGES[trail.name];
-              return (
-                <button
-                  key={trail.name}
-                  onClick={() => openTrail(trail.name)}
-                  className="w-full text-left border border-border border-l-4 border-r-4 border-l-primary border-r-primary rounded-xl overflow-hidden flex flex-col bg-card shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-200 cursor-pointer group focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  <div className="relative w-full h-40 overflow-hidden bg-muted shrink-0">
-                    {imgSrc ? (
-                      <img
-                        src={imgSrc}
-                        alt={trail.name}
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        onError={(e) => {
-                          (e.currentTarget as HTMLImageElement).style.display = "none";
-                        }}
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <Mountain className="w-10 h-10 text-muted-foreground/30" />
-                      </div>
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-                    <span className={`absolute top-2.5 right-2.5 text-xs font-semibold px-2.5 py-1 rounded-full shadow ${cfg.badge}`}>
-                      {trail.difficulty}
-                    </span>
-                  </div>
-
-                  <div className="p-4 flex flex-col gap-3 flex-1">
-                    <div className="min-w-0">
-                      <p className="font-semibold text-card-foreground leading-snug group-hover:text-primary transition-colors truncate">
-                        {trail.name}
-                      </p>
-                      <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1 truncate">
-                        <MapPin className="w-3 h-3 shrink-0 text-primary" />
-                        {trail.location}
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-3 text-xs border-t border-border pt-3">
-                      <span className="flex flex-col items-center gap-1">
-                        <Mountain className="w-3.5 h-3.5 text-primary/70" />
-                        <span className="font-semibold text-foreground">{trail.distance}</span>
-                        <span className="text-muted-foreground text-[10px] uppercase tracking-wide">distance</span>
-                      </span>
-                      <span className="flex flex-col items-center gap-1 border-x border-border">
-                        <Clock className="w-3.5 h-3.5 text-primary/70" />
-                        <span className="font-semibold text-foreground">{trail.duration}</span>
-                        <span className="text-muted-foreground text-[10px] uppercase tracking-wide">time</span>
-                      </span>
-                      <span className="flex flex-col items-center gap-1">
-                        <TrendingUp className="w-3.5 h-3.5 text-primary/70" />
-                        <span className="font-semibold text-foreground">{trail.elevation}</span>
-                        <span className="text-muted-foreground text-[10px] uppercase tracking-wide">elevation</span>
-                      </span>
-                    </div>
-
-                    <div className="mt-auto flex items-center justify-between pt-1">
-                      <span className="flex items-center gap-1">
-                        {[1, 2, 3, 4, 5].map((i) => (
-                          <Star
-                            key={i}
-                            className={`w-3 h-3 ${
-                              i <= Math.round(trail.rating)
-                                ? "fill-amber-400 text-amber-400"
-                                : "text-muted-foreground/20"
-                            }`}
-                          />
-                        ))}
-                        <span className="text-xs font-medium text-foreground">{trail.rating}</span>
-                      </span>
-                      <span className="text-xs text-muted-foreground flex items-center gap-1">
-                        <RouteIcon className="w-3 h-3" />
-                        {trail.type}
-                      </span>
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
+      <main className="flex-1 px-4 py-12">
+        <div className="mx-auto max-w-5xl">
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <div><p className="text-sm font-semibold text-primary">مسار محلي موثّق</p><h2 className="text-2xl font-bold">مسار هذا الأسبوع</h2></div>
+            <Link href="/trails" className="text-sm font-semibold text-primary">عرض الدليل الكامل</Link>
+          </div>
+          {error ? <div className="rounded-xl border border-rose-200 bg-rose-50 p-5 text-rose-700">{error}</div> : !trail ? (
+            <div className="rounded-xl border border-border p-8 text-center text-muted-foreground">جارٍ تحميل المسار...</div>
+          ) : (
+            <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+              <button onClick={() => setSelectedTrail(trail)} className="rounded-2xl border border-border bg-card p-6 text-start shadow-sm hover:shadow-md">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary"><Route /></div>
+                <h3 className="text-2xl font-bold">{trail.name}</h3>
+                <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground"><MapPin className="h-4 w-4" />{trail.location}</p>
+                <p className="mt-5 leading-7 text-muted-foreground">{trail.description}</p>
+                <div className="mt-6 grid grid-cols-3 gap-2 text-center text-sm">
+                  <span className="rounded-lg bg-muted p-2"><b className="block">{trail.distance}</b>المسافة</span>
+                  <span className="rounded-lg bg-muted p-2"><b className="block">{trail.duration}</b>المدة</span>
+                  <span className="rounded-lg bg-muted p-2"><b className="block">{trail.difficulty}</b>الصعوبة</span>
+                </div>
+              </button>
+              <TrailMap latitude={trail.latitude} longitude={trail.longitude} name={trail.name} />
+            </div>
+          )}
+          <div className="mt-8 rounded-2xl border border-primary/20 bg-primary/5 p-6 sm:flex sm:items-center sm:justify-between">
+            <div><p className="flex items-center gap-2 font-bold"><CalendarDays className="text-primary" />فعالية مرتبطة بهذا المسار</p><p className="mt-1 text-sm text-muted-foreground">احجز بحسابك وسيظل الحجز محفوظًا بعد تحديث الصفحة.</p></div>
+            <Link href="/events" className="mt-4 inline-block rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground sm:mt-0">عرض الفعالية</Link>
           </div>
         </div>
       </main>
-
       <Footer />
     </div>
   );

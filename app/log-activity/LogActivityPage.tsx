@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import {
@@ -18,18 +18,7 @@ import {
 import { ProtectedRoute } from "~/components/auth/ProtectedRoute";
 import Navbar from "~/components/layout/Navbar";
 import { useActivity } from "~/context/ActivityContext";
-
-const TRAIL_COORDS: Record<string, { lat: number; lon: number }> = {
-  "Pine Ridge Loop": { lat: 37.8, lon: -79.8 },
-  "Summit Crest Trail": { lat: 40.3, lon: -105.6 },
-  "Meadow Walk": { lat: 35.6, lon: -83.5 },
-  "Canyon Falls Path": { lat: 37.2, lon: -113.0 },
-  "Ridgeline Traverse": { lat: 47.5, lon: -121.7 },
-  "Lakeside Stroll": { lat: 39.0, lon: -120.0 },
-  "Granite Dome Circuit": { lat: 37.7, lon: -119.6 },
-  "Highland Moor Path": { lat: 47.8, lon: -123.6 },
-  "Deadwood Ravine": { lat: 35.5, lon: -82.5 },
-};
+import { supabase } from "~/lib/supabase";
 
 function formatTime(s: number) {
   const h = Math.floor(s / 3600);
@@ -41,9 +30,10 @@ function formatTime(s: number) {
 function LogActivityInner({ user }: { user: User }) {
   const params = useSearchParams();
   const router = useRouter();
-  const trailName = params.get("trail") ?? "Trail Activity";
-  const location = params.get("location") ?? "";
-  const coords = TRAIL_COORDS[trailName];
+  const trailId = params.get("trail_id");
+  const [trailName, setTrailName] = useState("نشاط على المسار");
+  const [location, setLocation] = useState("");
+  const [coords, setCoords] = useState<{ lat: number; lon: number } | null>(null);
 
   const { status, setStatus, elapsed, setMinimized, initActivity, clearActivity } = useActivity();
 
@@ -51,6 +41,16 @@ function LogActivityInner({ user }: { user: User }) {
   const mapSrc = coords
     ? `https://www.openstreetmap.org/export/embed.html?bbox=${coords.lon - SPAN},${coords.lat - SPAN},${coords.lon + SPAN},${coords.lat + SPAN}&layer=mapnik&marker=${coords.lat},${coords.lon}`
     : null;
+
+  useEffect(() => {
+    if (!trailId) return;
+    supabase.from("trails").select("name, city, latitude, longitude").eq("id", trailId).single().then(({ data }) => {
+      if (!data) return;
+      setTrailName(data.name);
+      setLocation(data.city);
+      if (data.latitude !== null && data.longitude !== null) setCoords({ lat: Number(data.latitude), lon: Number(data.longitude) });
+    });
+  }, [trailId]);
 
   useEffect(() => {
     initActivity(trailName, location);
@@ -101,7 +101,7 @@ function LogActivityInner({ user }: { user: User }) {
         {mapSrc ? (
           <iframe
             src={mapSrc}
-            title={`Map of ${trailName}`}
+            title={`خريطة ${trailName}`}
             className="absolute inset-0 w-full h-full border-0"
             loading="lazy"
           />
@@ -109,7 +109,7 @@ function LogActivityInner({ user }: { user: User }) {
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="text-center">
               <MapPin className="w-10 h-10 text-primary mx-auto mb-2 opacity-50" />
-              <p className="text-sm text-muted-foreground">Map unavailable</p>
+              <p className="text-sm text-muted-foreground">الخريطة غير متاحة</p>
             </div>
           </div>
         )}

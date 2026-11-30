@@ -23,6 +23,7 @@ import {
   TRAIL_DIFFICULTY_CONFIG,
 } from "~/constants/trail-detail";
 import { TRAIL_CARD_IMAGES } from "~/constants/trails-page";
+import TrailMap from "~/components/trails/TrailMap";
 
 function ElevationProfile({ points }: { points: number[] }) {
   const W = 280, H = 64, PAD = 4;
@@ -81,7 +82,7 @@ export default function TrailDetailModal({ trail, onClose, user, onAuthRequired 
 
   function handleLogActivity() {
     if (!user) { onAuthRequired(); return; }
-    router.push(`/log-activity?trail=${encodeURIComponent(trail.name)}&location=${encodeURIComponent(trail.location)}`);
+    router.push(`/log-activity?trail_id=${encodeURIComponent(trail.id)}`);
   }
 
   function handleShare() {
@@ -216,6 +217,7 @@ export default function TrailDetailModal({ trail, onClose, user, onAuthRequired 
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {trail.description}
               </p>
+              <TrailMap latitude={trail.latitude} longitude={trail.longitude} name={trail.name} />
               <div className={`grid gap-2 ${user ? "grid-cols-2" : "grid-cols-3"}`}>
                 {[
                   { icon: <MapPin className="w-3.5 h-3.5" />, label: "Distance", value: trail.distance },

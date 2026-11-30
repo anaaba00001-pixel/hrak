@@ -3,6 +3,9 @@ export type Difficulty = "Easy" | "Moderate" | "Hard";
 export type Trail = {
   id: string;
   slug: string;
+  activities: string[];
+  latitude: number | null;
+  longitude: number | null;
   name: string;
   location: string;
   difficulty: Difficulty;

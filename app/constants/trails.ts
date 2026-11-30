@@ -5,6 +5,7 @@ export const allTrails: Trail[] = [
   {
     id: "pine-ridge-loop",
     slug: "pine-ridge-loop",
+    activities: ["walking"], latitude: null, longitude: null,
     name: "Pine Ridge Loop",
     location: "Blue Ridge, VA",
     difficulty: "Moderate",
@@ -20,6 +21,7 @@ export const allTrails: Trail[] = [
   {
     id: "summit-crest-trail",
     slug: "summit-crest-trail",
+    activities: ["walking"], latitude: null, longitude: null,
     name: "Summit Crest Trail",
     location: "Rocky Mountain, CO",
     difficulty: "Hard",
@@ -35,6 +37,7 @@ export const allTrails: Trail[] = [
   {
     id: "meadow-walk",
     slug: "meadow-walk",
+    activities: ["walking"], latitude: null, longitude: null,
     name: "Meadow Walk",
     location: "Smoky Mountains, TN",
     difficulty: "Easy",
@@ -50,6 +53,7 @@ export const allTrails: Trail[] = [
   {
     id: "canyon-falls-path",
     slug: "canyon-falls-path",
+    activities: ["walking"], latitude: null, longitude: null,
     name: "Canyon Falls Path",
     location: "Zion NP, UT",
     difficulty: "Easy",
@@ -65,6 +69,7 @@ export const allTrails: Trail[] = [
   {
     id: "ridgeline-traverse",
     slug: "ridgeline-traverse",
+    activities: ["walking"], latitude: null, longitude: null,
     name: "Ridgeline Traverse",
     location: "Cascade Range, WA",
     difficulty: "Hard",
@@ -80,6 +85,7 @@ export const allTrails: Trail[] = [
   {
     id: "lakeside-stroll",
     slug: "lakeside-stroll",
+    activities: ["walking"], latitude: null, longitude: null,
     name: "Lakeside Stroll",
     location: "Lake Tahoe, CA",
     difficulty: "Easy",
@@ -95,6 +101,7 @@ export const allTrails: Trail[] = [
   {
     id: "granite-dome-circuit",
     slug: "granite-dome-circuit",
+    activities: ["walking"], latitude: null, longitude: null,
     name: "Granite Dome Circuit",
     location: "Yosemite, CA",
     difficulty: "Moderate",
@@ -110,6 +117,7 @@ export const allTrails: Trail[] = [
   {
     id: "highland-moor-path",
     slug: "highland-moor-path",
+    activities: ["walking"], latitude: null, longitude: null,
     name: "Highland Moor Path",
     location: "Olympic NP, WA",
     difficulty: "Moderate",
@@ -125,6 +133,7 @@ export const allTrails: Trail[] = [
   {
     id: "deadwood-ravine",
     slug: "deadwood-ravine",
+    activities: ["walking"], latitude: null, longitude: null,
     name: "Deadwood Ravine",
     location: "Appalachian Trail, NC",
     difficulty: "Hard",
@@ -143,6 +152,7 @@ export const recentTrails: Trail[] = [
   {
     id: "pine-ridge-loop",
     slug: "pine-ridge-loop",
+    activities: ["walking"], latitude: null, longitude: null,
     name: "Pine Ridge Loop",
     location: "Blue Ridge, VA",
     difficulty: "Moderate",
@@ -158,6 +168,7 @@ export const recentTrails: Trail[] = [
   {
     id: "meadow-walk",
     slug: "meadow-walk",
+    activities: ["walking"], latitude: null, longitude: null,
     name: "Meadow Walk",
     location: "Smoky Mountains, TN",
     difficulty: "Easy",
@@ -173,6 +184,7 @@ export const recentTrails: Trail[] = [
   {
     id: "summit-crest-trail",
     slug: "summit-crest-trail",
+    activities: ["walking"], latitude: null, longitude: null,
     name: "Summit Crest Trail",
     location: "Rocky Mountain, CO",
     difficulty: "Hard",

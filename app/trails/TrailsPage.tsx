@@ -14,6 +14,7 @@ import {
   Route,
 } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "~/lib/supabase";
+import { TRAIL_SELECT, toTrail, type TrailRow } from "~/lib/trails";
 import {
   DIFFICULTY_FILTERS,
   TYPE_FILTERS,
@@ -35,43 +36,6 @@ import { AuthModal, type AuthMode } from "~/components/auth/AuthModal";
 
 function parseDistance(d: string) {
   return parseFloat(d.replace(/[^0-9.]/g, "")) || 0;
-}
-
-type TrailRow = {
-  id: string;
-  slug: string;
-  name: string;
-  city: string;
-  difficulty: Trail["difficulty"];
-  distance_km: number;
-  duration_minutes: number;
-  elevation_gain_m: number;
-  route_type: string;
-  description: string;
-  rating: number;
-};
-
-function formatDuration(minutes: number) {
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return hours ? `${hours}h${rest ? ` ${rest}m` : ""}` : `${rest}m`;
-}
-
-function toTrail(row: TrailRow): Trail {
-  return {
-    id: row.id,
-    slug: row.slug,
-    name: row.name,
-    location: row.city,
-    difficulty: row.difficulty,
-    distance: `${Number(row.distance_km).toFixed(1)} km`,
-    rating: Number(row.rating),
-    completedAt: "",
-    duration: formatDuration(row.duration_minutes),
-    elevation: `${row.elevation_gain_m} m`,
-    type: row.route_type,
-    description: row.description,
-  };
 }
 
 function StarRow({ value }: { value: number }) {
@@ -242,7 +206,7 @@ export default function TrailsPage() {
       setLoadError(null);
       const { data, error } = await supabase
         .from("trails")
-        .select("id, slug, name, city, difficulty, distance_km, duration_minutes, elevation_gain_m, route_type, description, rating")
+        .select(TRAIL_SELECT)
         .eq("status", "published")
         .order("name");
 
