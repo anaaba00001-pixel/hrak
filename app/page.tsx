@@ -53,7 +53,7 @@ export default function Home() {
   }, []);
 
   const cityCount = useMemo(() => new Set(trails.map((trail) => trail.location)).size, [trails]);
-  function search() { router.push(query.trim() ? `/trails?q=${encodeURIComponent(query.trim())}` : "/trails"); }
+  function search() { router.push(query.trim() ? `/events/trails?q=${encodeURIComponent(query.trim())}` : "/events/trails"); }
   function openAuth(mode: AuthMode = "signup") { setAuthMode(mode); setAuthOpen(true); }
 
   return <div className="min-h-screen bg-background text-foreground">
@@ -81,13 +81,13 @@ export default function Home() {
 
     <section className="relative z-10 mx-auto -mt-10 max-w-7xl px-4">
       <div className="grid grid-cols-2 gap-3 rounded-3xl border border-border bg-card p-4 shadow-xl shadow-emerald-950/10 sm:grid-cols-5">
-        {categories.map(({ label, value, icon: Icon, tone }, index) => <Link key={label} href={`/trails?category=${value}`} className="group flex items-center gap-3 rounded-2xl p-3 transition hover:bg-muted" style={{ animationDelay: `${index * 70}ms` }}><span className={`flex h-11 w-11 items-center justify-center rounded-xl ${tone} transition group-hover:scale-110`}><Icon className="h-5 w-5" /></span><span className="font-bold">{label}</span></Link>)}
+        {categories.map(({ label, value, icon: Icon, tone }, index) => <Link key={label} href={`/events/trails?category=${value}`} className="group flex items-center gap-3 rounded-2xl p-3 transition hover:bg-muted" style={{ animationDelay: `${index * 70}ms` }}><span className={`flex h-11 w-11 items-center justify-center rounded-xl ${tone} transition group-hover:scale-110`}><Icon className="h-5 w-5" /></span><span className="font-bold">{label}</span></Link>)}
       </div>
     </section>
 
     <main>
       <section className="mx-auto max-w-7xl px-4 py-20">
-        <div className="mb-8 flex items-end justify-between"><div><p className="text-sm font-bold text-primary">مختارة لك</p><h2 className="mt-2 text-3xl font-extrabold">مسارات تستحق التجربة</h2></div><Link href="/trails" className="font-bold text-primary">كل المسارات</Link></div>
+        <div className="mb-8 flex items-end justify-between"><div><p className="text-sm font-bold text-primary">مختارة لك</p><h2 className="mt-2 text-3xl font-extrabold">مسارات تستحق التجربة</h2></div><Link href="/events/trails" className="font-bold text-primary">كل المسارات</Link></div>
         {error ? <div className="rounded-3xl border border-border bg-card p-10 text-center"><Mountain className="mx-auto h-10 w-10 text-primary" /><h3 className="mt-4 text-xl font-bold">نجهّز لك المسارات</h3><p className="mt-2 text-muted-foreground">تعذر تحميل المحتوى الآن. حاول مرة أخرى بعد قليل.</p></div> : <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{loading ? Array.from({ length: 6 }).map((_, i) => <TrailSkeleton key={i} />) : trails.map((trail) => <button key={trail.id} onClick={() => setSelectedTrail(trail)} className="card-lift group overflow-hidden rounded-2xl border border-border bg-card text-start shadow-sm">
           <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#315d4c] to-[#c6784e]">{trail.imageUrl ? <img src={trail.imageUrl} alt={trail.name} className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /> : <div className="flex h-full items-center justify-center"><Mountain className="h-14 w-14 text-white/55" /></div>}<span className="absolute end-3 top-3 rounded-full bg-black/45 px-3 py-1 text-xs font-bold text-white backdrop-blur">{trail.difficulty}</span></div>
           <div className="p-5"><div className="flex items-start justify-between gap-3"><div><h3 className="text-xl font-bold">{trail.name}</h3><p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="h-4 w-4 text-primary" />{trail.location}</p></div><span className="flex items-center gap-1 text-sm font-bold"><Star className="h-4 w-4 fill-amber-400 text-amber-400" />{trail.rating}</span></div><div className="mt-5 grid grid-cols-3 divide-x divide-border rounded-xl bg-muted/70 p-3 text-center text-sm"><span><b className="block">{trail.distance}</b>المسافة</span><span><b className="block">{trail.duration}</b>المدة</span><span><b className="block">{trail.elevation}</b>الصعود</span></div></div>

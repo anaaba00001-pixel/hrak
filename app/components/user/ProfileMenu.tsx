@@ -181,7 +181,7 @@ export function ProfileMenu({ user }: ProfileMenuProps) {
               aria-label="Upload profile photo"
             />
 
-            <Link href="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-popover-foreground hover:bg-accent" role="menuitem"><LayoutDashboard className="h-4 w-4" /><span>لوحة حسابي</span></Link>
+            <Link href="/account" onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-popover-foreground hover:bg-accent" role="menuitem"><LayoutDashboard className="h-4 w-4" /><span>حسابي</span></Link>
             <Link href="/challenges" onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-popover-foreground hover:bg-accent" role="menuitem"><Trophy className="h-4 w-4" /><span>التحديات</span></Link>
 
             <button

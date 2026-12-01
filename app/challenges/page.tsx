@@ -7,6 +7,7 @@ import { supabase } from "~/lib/supabase";
 import { ProtectedRoute } from "~/components/auth/ProtectedRoute";
 import Navbar from "~/components/layout/Navbar";
 import Footer from "~/components/layout/Footer";
+import Link from "next/link";
 
 type Challenge = { id: string; title: string; description: string; goal: number; points: number; starts_at: string; ends_at: string };
 
@@ -38,6 +39,7 @@ function ChallengePage({ user }: { user: User }) {
       <main className="flex-1">
         <section className="bg-primary px-4 py-12 text-primary-foreground"><div className="mx-auto max-w-5xl"><p className="text-sm font-bold opacity-80">تحديات حَرَاك</p><h1 className="mt-2 text-4xl font-extrabold">حوّل حضورك إلى إنجاز</h1><p className="mt-3 opacity-90">يُحتسب التقدم بعد تأكيد المنظّم للحضور، وتُمنح النقاط مرة واحدة فقط.</p></div></section>
         <div className="mx-auto max-w-5xl px-4 py-10">
+          <div className="mb-6 flex gap-3"><Link href="/challenges/rewards" className="rounded-xl border px-4 py-2 font-bold">المكافآت</Link><Link href="/challenges/leaderboard" className="rounded-xl border px-4 py-2 font-bold">لوحات الترتيب</Link></div>
           <div className="mb-8 flex items-center gap-4 rounded-2xl border border-border bg-card p-5"><span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary"><WalletCards /></span><div><p className="text-sm text-muted-foreground">رصيد نقاطك</p><p className="text-2xl font-extrabold">{points} نقطة</p></div></div>
           {error && <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-700">{error}</div>}
           <div className="grid gap-5 sm:grid-cols-2">

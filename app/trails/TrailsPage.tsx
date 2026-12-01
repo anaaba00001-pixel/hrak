@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import {
   Search,
@@ -154,6 +154,7 @@ function EmptyState({ onClear }: { onClear: () => void }) {
 
 export default function TrailsPage() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const [category, setCategory] = useState(searchParams.get("category") ?? "");
@@ -409,7 +410,7 @@ export default function TrailsPage() {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {filtered.map((trail) => (
-                <TrailCard key={trail.name} trail={trail} onSelect={setActiveTrail} />
+                <TrailCard key={trail.name} trail={trail} onSelect={(selected) => router.push(`/events/trails/${selected.id}`)} />
               ))}
             </div>
           )}

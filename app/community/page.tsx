@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import {
   Users,
@@ -333,9 +334,9 @@ export default function Community() {
                 <h2 className="text-xl font-bold">Groups</h2>
                 <p className="text-sm text-muted-foreground mt-0.5">Find your people by trail style</p>
               </div>
-              <button className="hidden sm:flex items-center gap-1.5 text-sm text-primary hover:opacity-80 transition-opacity font-medium">
-                Browse all <ChevronRight size={15} />
-              </button>
+              <Link href="/community/teams" className="hidden sm:flex items-center gap-1.5 text-sm text-primary hover:opacity-80 transition-opacity font-medium">
+                كل الفرق <ChevronRight size={15} />
+              </Link>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

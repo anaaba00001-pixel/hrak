@@ -91,7 +91,7 @@ function LogActivityInner({ user }: { user: User }) {
       return;
     }
     clearActivity();
-    router.push("/dashboard");
+    router.push("/account");
   }
 
   const secondaryStats = [
