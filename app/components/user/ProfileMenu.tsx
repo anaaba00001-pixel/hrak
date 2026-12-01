@@ -6,7 +6,6 @@ import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import {
   Camera,
-  Activity,
   LayoutDashboard,
   Trophy,
   LogOut,
@@ -183,7 +182,6 @@ export function ProfileMenu({ user }: ProfileMenuProps) {
             />
 
             <Link href="/dashboard" onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-popover-foreground hover:bg-accent" role="menuitem"><LayoutDashboard className="h-4 w-4" /><span>لوحة حسابي</span></Link>
-            <Link href="/log-activity" onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-popover-foreground hover:bg-accent" role="menuitem"><Activity className="h-4 w-4" /><span>تسجيل النشاط</span></Link>
             <Link href="/challenges" onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-2.5 text-sm text-popover-foreground hover:bg-accent" role="menuitem"><Trophy className="h-4 w-4" /><span>التحديات</span></Link>
 
             <button

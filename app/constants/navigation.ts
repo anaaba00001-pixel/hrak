@@ -6,7 +6,6 @@ import {
   Info,
   Trophy,
   Flag,
-  Activity,
   type LucideIcon,
 } from "lucide-react";
 
@@ -26,6 +25,5 @@ export const GUEST_LINKS: NavLink[] = [
 
 export const AUTH_LINKS: NavLink[] = [
   { label: "لوحة حسابي", href: "/dashboard", icon: LayoutDashboard },
-  { label: "تسجيل النشاط", href: "/log-activity", icon: Activity },
   { label: "التحديات", href: "/challenges", icon: Trophy },
 ];
