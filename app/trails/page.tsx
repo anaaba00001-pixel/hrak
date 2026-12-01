@@ -3,9 +3,9 @@ import { Suspense } from "react";
 import TrailsPage from "./TrailsPage";
 
 export const metadata: Metadata = {
-  title: "Explore Trails",
+  title: "دليل المسارات السعودية",
   description:
-    "Browse and discover hiking trails. Filter by difficulty, type, and distance.",
+    "اكتشف مسارات المشي والجري والدراجات في السعودية وفلترها حسب النشاط والصعوبة والموقع.",
 };
 
 export default function Trails() {

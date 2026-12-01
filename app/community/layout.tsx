@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Community",
+  title: "مجتمع حَرَاك",
   description:
-    "Connect with fellow hikers, join trail groups, and discover upcoming hike events.",
+    "تواصل مع المشاركين وانضم إلى فرق المشي والجري والدراجات في مجتمع حَرَاك.",
 };
 
 export default function CommunityLayout({

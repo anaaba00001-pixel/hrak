@@ -25,6 +25,7 @@ export function AuthModal({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [website, setWebsite] = useState("");
 
   useEffect(() => {
     setEmail("");
@@ -32,6 +33,7 @@ export function AuthModal({
     setConfirmPassword("");
     setError(null);
     setSuccessMsg(null);
+    setWebsite("");
   }, [mode, isOpen]);
 
   useEffect(() => {
@@ -49,6 +51,7 @@ export function AuthModal({
     e.preventDefault();
     setError(null);
     setSuccessMsg(null);
+    if (website) return;
 
     if (mode === "signup" && password !== confirmPassword) {
       setError("Passwords do not match.");
@@ -93,6 +96,15 @@ export function AuthModal({
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handlePasswordReset() {
+    setError(null); setSuccessMsg(null);
+    if (!/^\S+@\S+\.\S+$/.test(email)) { setError("أدخل بريدًا إلكترونيًا صحيحًا أولاً."); return; }
+    setLoading(true);
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/dashboard` });
+    setLoading(false);
+    if (resetError) setError(resetError.message); else setSuccessMsg("أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك.");
   }
 
   return (
@@ -153,6 +165,7 @@ export function AuthModal({
 
         {!successMsg && (
           <form onSubmit={handleSubmit} className="flex flex-col gap-3" noValidate>
+            <input value={website} onChange={(event) => setWebsite(event.target.value)} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px" />
             <div>
               <label
                 htmlFor="auth-email"
@@ -225,6 +238,7 @@ export function AuthModal({
                 ? "Create Account"
                 : "Sign In"}
             </button>
+            {mode === "login" && <button type="button" onClick={() => void handlePasswordReset()} disabled={loading} className="text-sm font-bold text-primary hover:underline">نسيت كلمة المرور؟</button>}
           </form>
         )}
 

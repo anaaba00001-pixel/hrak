@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { Bike, CalendarDays, Tent as Campfire, MapPin, Mountain, Search, Star, Trees, Users, Waves } from "lucide-react";
@@ -61,7 +62,7 @@ export default function Home() {
     {selectedTrail && <TrailDetailModal trail={selectedTrail} user={user} onClose={() => setSelectedTrail(null)} onAuthRequired={() => openAuth("login")} />}
 
     <section className="relative min-h-[620px] overflow-hidden bg-[#17362d] text-white">
-      <img src="https://acc-revamp.visitsaudi.com/content/dam/wvs/stories/alula-oasis-landscape.jpg" alt="واحة العلا وتكويناتها الصخرية" className="animate-slow-zoom absolute inset-0 h-full w-full object-cover" />
+      <Image src="https://acc-revamp.visitsaudi.com/content/dam/wvs/stories/alula-oasis-landscape.jpg" alt="واحة العلا وتكويناتها الصخرية في المملكة العربية السعودية" fill priority quality={78} sizes="100vw" className="animate-slow-zoom object-cover" />
       <div className="absolute inset-0 bg-gradient-to-l from-[#102a23]/95 via-[#102a23]/75 to-black/25" />
       <div className="relative mx-auto flex min-h-[620px] max-w-7xl items-center px-4 py-20">
         <div className="max-w-3xl animate-reveal">

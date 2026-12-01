@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Challenges",
-  description: "Track your hiking challenges, earn badges, and climb the leaderboard.",
+  title: "التحديات والنقاط",
+  description: "تابع تحديات حَرَاك الأسبوعية وتقدمك ونقاطك المكتسبة من الأنشطة والحضور المؤكد.",
   robots: { index: false },
 };
 
